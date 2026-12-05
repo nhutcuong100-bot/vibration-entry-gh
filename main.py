@@ -1,27 +1,26 @@
+# trend classifier
 import json,os
 S=sorted
 M=lambda a:S(a)[len(a)//2]
 I=os.getenv('MAKEFUN_INPUT_DIR','/input');O=os.getenv('MAKEFUN_OUTPUT_DIR','/output')
-f=os.listdir(I)[0];d=json.load(open(I+'/'+f));t,v=d['timestamps'],d['values']
-w=S(v);m=w[len(v)//2];n=len(v)
-a=[(x,y)for x,y in zip(t,v)if y>m/3];T=[x for x,y in a];V=[y for x,y in a];N=len(a)
-L='insufficient_data';o=None;F=0
-if w[-1]>10*m:
- u=[x for x,y in zip(t,v)if y>(w[n//10]*w[-1])**.5]
- F=u and u[-1]==t[-1] and(len(u)<15 or u[-1]-u[0]<14)
-if not F and N>14 and T[-1]-T[0]>13:
+f=os.listdir(I)[0];d=json.load(open(I+'/'+f));t,v=d.values()
+w=S(v);m=M(v);n=len(v)
+h=(w[0]*w[3*n//4])**.5 if w[-1]>10*m else m/3
+T,V=zip(*[(x,y)for x,y in zip(t,v)if y>h]);N=len(T)
+L='insufficient_data';o=None;K=0
+if N>14 and T[-1]-T[0]>13:
  p=S(V)[N//4];l=M(V[-N//4:]);c=0
  for y in V[::-1]:
-  if y>1.5*p:c+=1
-  else:break
- if 2<=c<6 and M(V[-c-5:-c])<1.2*p:L='insufficient_data'
+  if y<=1.5*p:break
+  c+=1
+ if 2<=c<6 and M(V[-c-5:-c])<1.2*p:pass
  else:
   q=max(V);E=sum(y>1.5*p for y in V)
   if q>2*p and q>2*l and l<1.5*p and E>2:L='spike_recovery';K=1.5
-  elif l/p>1.2:L='change';K=1.2
+  elif l/p>1.2:L='c';K=1.2
   else:L='no_change'
-  if L!='no_change':
-   i=next((i for i in range(N-2)if i>5 and T[i]-T[0]>9 and min(V[i:i+3])>p*K),N-1);o=T[i]
-   if L=='change':
+  if K:
+   i=next((i for i in range(6,N)if T[i]-T[0]>9 and min(V[i:i+3])>p*K),N-1);o=T[i]
+   if L=='c':
     P=V[i:];q=len(P)//2;L='sustained_rise' if M(P[q:])/M(P[:q])>1.3 else 'step_stable'
-json.dump({'label':L,'onset_time':o},open(O+'/'+f[:-3]+'.out','w'))
+json.dump({'label':L,'onset_time':o},open(O+'/'+f[:-2]+'out','w'))
