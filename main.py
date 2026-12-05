@@ -5,7 +5,7 @@ M=lambda a:S(a)[len(a)//2]
 I=os.getenv('MAKEFUN_INPUT_DIR','/input');O=os.getenv('MAKEFUN_OUTPUT_DIR','/output')
 f=os.listdir(I)[0];d=json.load(open(I+'/'+f));t,v=d.values()
 w=S(v);m=M(v);n=len(v)
-h=(w[0]*w[3*n//4])**.5 if w[-1]>10*m else m/3
+h=(w[0]*w[3*n//4])**.5 if 10*m<w[-1] else m/3
 T,V=zip(*[(x,y)for x,y in zip(t,v)if y>h]);N=len(T)
 L='insufficient_data';o=None;K=0
 if N>14 and T[-1]-T[0]>13:
@@ -16,7 +16,7 @@ if N>14 and T[-1]-T[0]>13:
  if 2<=c<6 and M(V[-c-5:-c])<1.2*p:pass
  else:
   q=max(V);E=sum(y>1.5*p for y in V)
-  if q>2*p and q>2*l and l<1.5*p and E>2:L='spike_recovery';K=1.5
+  if E>2 and q>2*p and q>2*l and l<1.5*p:L='spike_recovery';K=1.5
   elif l/p>1.2:L='c';K=1.2
   else:L='no_change'
   if K:
